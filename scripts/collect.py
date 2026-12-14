@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from rttsurv.collect import download, list_months  # noqa: E402
-from rttsurv.parse import KEYS, band_cols, harmonise_top_band, parse_zip  # noqa: E402
+from rttsurv.parse import KEYS, band_cols, fix_totals, harmonise_top_band, parse_zip  # noqa: E402
 
 ZIPS = ROOT / "data" / "raw" / "zips"
 INTERIM = ROOT / "data" / "interim"
@@ -57,10 +57,11 @@ def main() -> None:
     panel = harmonise_top_band(panel)
     bands = band_cols(panel.columns)
     panel[bands] = panel[bands].fillna(0).astype("int64")
+    panel = fix_totals(panel)
     panel = panel[["month"] + KEYS + [c for c in panel.columns if c not in ["month"] + KEYS + bands] + bands]
     panel.to_parquet(OUT, index=False)
 
-    nat = panel[panel.tf_code.str.upper().eq("C_999")].groupby(["month", "part"])["total"].sum().unstack()
+    nat = panel[panel.tf_code.str.upper().eq("C_999")].groupby(["month", "part"])["total_all"].sum().unstack()
     print(f"\nSaved {OUT.relative_to(ROOT)}: {len(panel):,} rows, {panel.provider_code.nunique()} providers, "
           f"{panel.tf_code.nunique()} treatment functions, {len(bands)} week bands")
     print("\nEngland totals (all specialties), last 3 months:")

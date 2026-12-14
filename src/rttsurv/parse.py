@@ -91,7 +91,7 @@ def parse_csv(f, month: str, chunksize: int = 200_000) -> pd.DataFrame:
     other = [c for c in df.columns if c not in bands]
     num = [c for c in df.columns if c not in KEYS + ["month"]]
     df[num] = df[num].round().astype("int64")
-    return df[other + bands]
+    return fix_totals(df[other + bands])
 
 
 def parse_zip(path: Path, month: str) -> pd.DataFrame:
@@ -104,6 +104,15 @@ def parse_zip(path: Path, month: str) -> pd.DataFrame:
             with z.open(n) as fh:
                 frames.append(parse_csv(io.TextIOWrapper(fh, encoding="latin-1"), month))
     return pd.concat(frames).groupby(["month"] + KEYS, as_index=False).sum()
+
+
+def fix_totals(df: pd.DataFrame) -> pd.DataFrame:
+    """The extract's "Total" column is filled only for completed pathways; "Total All" is filled for every part.
+    Make `total` the sum of the week bands (pathways with a known clock start) for every part."""
+    df = df.copy()
+    bands = band_cols(df.columns)
+    df["total"] = df[bands].fillna(0).sum(axis=1).astype("int64")
+    return df
 
 
 def harmonise_top_band(df: pd.DataFrame) -> pd.DataFrame:

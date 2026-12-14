@@ -26,6 +26,15 @@ def test_commissioners_summed_out():
     assert len(band_cols(df.columns)) == 105
 
 
+def test_total_filled_for_incomplete(tmp_path):
+    raw = pd.read_csv(FIX)
+    raw["Total"] = raw["Total"].where(raw["RTT Part Type"] != "Part_2", 0)  # as in the real extract
+    f = tmp_path / "x.csv"
+    raw.to_csv(f, index=False)
+    df = parse_csv(f, "2025-04")
+    assert df[df.part == "Part_2"].total.sum() == 21 + 7
+
+
 def test_parse_zip(tmp_path):
     z = tmp_path / "m.zip"
     with zipfile.ZipFile(z, "w") as zf:
