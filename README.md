@@ -19,8 +19,27 @@ This project turns them into life tables and hazard models:
 Who would use it: NHS trusts and ICBs (capacity planning, where to send patients), GP referral support,
 and patients choosing where to be treated.
 
-> **Status: in progress.** Part 1 (data collection and the monthly panel) is here.
-> Part 2 (survival models) and part 3 (dashboard and write-up) follow.
+> **Status: in progress.** Parts 1 (data) and 2 (survival models) are here. Part 3 (dashboard and write-up) follows.
+
+## Results so far
+
+Validated on November 2025 to October 2026, never seen in training (trust x specialty x wait interval x quarter):
+
+| Model | Poisson deviance | vs specialty curve | 18-week probability error |
+|---|---|---|---|
+| Specialty life table (England) | 8.93 M | | 12.1 points |
+| Trust life table (shrunk) | 4.29 M | -52% | 5.2 points |
+| Proportional hazards GLM | 4.96 M | -44% | 5.8 points |
+| Spline GLM (GAM-style) | 5.08 M | -43% | 6.0 points |
+| **LightGBM (Poisson, exposure offset)** | **3.65 M** | **-59%** | **5.0 points** |
+
+* A new referral in England has had a **57% chance of completing within 18 weeks** every year since 2022; the chance
+  within 52 weeks rose from 86% to 92%.
+* **Neurology, oral surgery and ENT** are slowest (40-45% within 18 weeks). Only 11% of trauma and orthopaedic
+  referrals end in an operation within 18 weeks.
+* About **17 pathways leave the list unreported per 100 reported completions** (validation).
+* Backlog predicts slowness: a higher share of the list past 18 weeks, a growing list and referrals outpacing
+  completions all lower the hazard of treatment by 10-13% per standard deviation; a trust's recent speed persists.
 
 ## Data
 
@@ -42,7 +61,8 @@ See the [data card](docs/data_card.md).
 
 ```bash
 pip install -r requirements.txt
-python scripts/collect.py        # downloads about 55 monthly files; resumable
+python scripts/collect.py              # downloads about 55 monthly files; resumable
+PYTHONPATH=src python -m rttsurv.run   # life tables, models, validation, next-quarter forecast (about 5 minutes)
 pytest -q
 ```
 
@@ -50,8 +70,12 @@ pytest -q
 
 ```
 scripts/collect.py   download and build data/processed/rtt_panel.parquet
-src/rttsurv/         collect (find and download files), parse (extract -> provider x specialty x part x week band)
-tests/               unit tests with a small sample extract
+src/rttsurv/         collect (find and download files), parse (extract -> provider x specialty x part x week band),
+                     lifetable (exposure, hazards, survival, competing risks), features (modelling table),
+                     models (life tables, PH GLM, spline GLM, LightGBM), run (part 2 pipeline)
+notebooks/           01 life tables and competing risks, 02 hazard models and forecast
+reports/             result tables
+tests/               unit tests
 docs/                data card
 ```
 
