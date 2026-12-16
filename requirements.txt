@@ -7,3 +7,5 @@ scikit-learn>=1.4
 lightgbm>=4.0
 matplotlib>=3.7
 pytest>=7
+streamlit>=1.40
+plotly>=5.20

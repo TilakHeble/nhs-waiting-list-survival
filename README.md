@@ -19,9 +19,10 @@ This project turns them into life tables and hazard models:
 Who would use it: NHS trusts and ICBs (capacity planning, where to send patients), GP referral support,
 and patients choosing where to be treated.
 
-> **Status: in progress.** Parts 1 (data) and 2 (survival models) are here. Part 3 (dashboard and write-up) follows.
+**[Live dashboard](https://nhs-waiting-list-survival.streamlit.app/)** ·
+[Executive summary](docs/executive_summary.md) · [Model card](docs/model_card.md) · [Data card](docs/data_card.md)
 
-## Results so far
+## Results
 
 Validated on November 2025 to October 2026, never seen in training (trust x specialty x wait interval x quarter):
 
@@ -57,12 +58,24 @@ monthly full CSV extracts (Open Government Licence v3.0), April 2022 onwards. Fo
 
 See the [data card](docs/data_card.md).
 
+## Dashboard
+
+* **Trust and specialty:** chance of treatment within 18 and 52 weeks, median wait and the full waiting curve for
+  November 2026 to January 2027, against England.
+* **Compare trusts:** every provider in a specialty ranked, filterable by integrated care board and list size.
+* **England trends:** survival curves by year, competing risks by specialty, unreported removals.
+* **Model performance:** validation scores, hazard ratios and error by quarter.
+
+The app reads small precomputed tables (no model fitting), so it runs on a free server.
+
 ## Reproduce
 
 ```bash
 pip install -r requirements.txt
 python scripts/collect.py              # downloads about 55 monthly files; resumable
 PYTHONPATH=src python -m rttsurv.run   # life tables, models, validation, next-quarter forecast (about 5 minutes)
+PYTHONPATH=src python -m rttsurv.app_data   # dashboard tables
+streamlit run app/streamlit_app.py
 pytest -q
 ```
 
@@ -73,10 +86,12 @@ scripts/collect.py   download and build data/processed/rtt_panel.parquet
 src/rttsurv/         collect (find and download files), parse (extract -> provider x specialty x part x week band),
                      lifetable (exposure, hazards, survival, competing risks), features (modelling table),
                      models (life tables, PH GLM, spline GLM, LightGBM), run (part 2 pipeline)
+                     app_data (dashboard tables)
+app/                 Streamlit dashboard and its precomputed data
 notebooks/           01 life tables and competing risks, 02 hazard models and forecast
 reports/             result tables
 tests/               unit tests
-docs/                data card
+docs/                executive summary, model card, data card
 ```
 
 ## Licence
