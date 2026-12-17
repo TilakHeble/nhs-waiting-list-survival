@@ -1,6 +1,11 @@
 # How long will I wait? Survival analysis of the NHS England waiting list
 
 [![tests](https://github.com/TilakHeble/nhs-waiting-list-survival/actions/workflows/tests.yml/badge.svg)](https://github.com/TilakHeble/nhs-waiting-list-survival/actions/workflows/tests.yml)
+[![Streamlit app](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://nhs-waiting-list-survival.streamlit.app/)
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)
+
+**Live dashboard: https://nhs-waiting-list-survival.streamlit.app/**
 
 About 7 million treatment pathways are open on the NHS England waiting list. The headline statistic, the share waiting
 under 18 weeks, describes the people **still waiting**. It does not answer the question patients, GPs and planners
@@ -59,6 +64,8 @@ monthly full CSV extracts (Open Government Licence v3.0), April 2022 onwards. Fo
 See the [data card](docs/data_card.md).
 
 ## Dashboard
+
+Live at **https://nhs-waiting-list-survival.streamlit.app/**
 
 * **Trust and specialty:** chance of treatment within 18 and 52 weeks, median wait and the full waiting curve for
   November 2026 to January 2027, against England.
